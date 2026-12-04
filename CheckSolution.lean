@@ -4,14 +4,15 @@ import SolutionMain
 import SolutionHelpers
 import Lean.Util.CollectAxioms
 
-/-! Audit the dependency closure and kernel axioms of all 30 theorems across
-`SolutionMain` (2 main theorems) and `SolutionHelpers` (28 helper theorems),
-independently of the `ChallengeMain` and `ChallengeHelpers` blueprints. -/
+/-! Audit the dependency closure and kernel axioms of all 36 theorems across
+`SolutionMain` (2 main theorems) and `SolutionHelpers` (34 helper theorems aligned to
+`main_v3.tex`), independently of `ChallengeMain`, `ChallengeHelpers`, and
+`ChallengeStandalone`. -/
 
 open Lean Elab Command in
 run_elab do
   let imported := (← getEnv).allImportedModuleNames
-  for bad in #[`ChallengeMain, `ChallengeHelpers, `Challenge] do
+  for bad in #[`ChallengeMain, `ChallengeHelpers, `ChallengeStandalone, `Challenge] do
     if imported.contains bad then
       throwError "Solution transitively imports blueprint module {bad}!"
   let forbidden : Array Name := #[
@@ -22,42 +23,58 @@ run_elab do
   let legacyImports := imported.filter fun name => forbidden.any (·.isPrefixOf name)
   unless legacyImports.isEmpty do
     throwError "Solution imports forbidden legacy proof/conversion modules: {legacyImports}"
-  logInfo "Neither SolutionMain nor SolutionHelpers imports ChallengeMain/ChallengeHelpers or legacy modules."
+  logInfo "Neither SolutionMain nor SolutionHelpers imports ChallengeMain/ChallengeHelpers/ChallengeStandalone or legacy modules."
 
   let targets : Array Name := #[
-    ``thm_1_4_main,
+    -- ChallengeMain (2)
+    ``thm_1_3_main,
     ``deque_ordinal_omega_ackermann_bound,
-    ``prop_1_3_omega_properties,
-    ``thm_2_2_mod1_reduction,
-    ``lem_2_3_bst_projection,
-    ``lem_2_4_cascade_equiv,
-    ``lem_2_5_nested_keys,
-    ``lem_2_6_spine_accounting,
-    ``lem_2_7_emptying_sim,
-    ``lem_2_8_folded_laws,
-    ``thm_3_1_mod2_cascade,
-    ``prop_3_2_right_reach,
-    ``lem_3_3_preorder_global,
-    ``lem_3_4_cascade_potentials,
-    ``thm_4_2_mod3_pass,
-    ``lem_4_3_tree_weights,
-    ``lem_4_4_bucket_leaf,
-    ``lem_4_5_bucket_b1,
-    ``lem_4_6_bucket_b3_intra,
-    ``lem_4_7_b3_post,
-    ``lem_4_8_b3_escape,
-    ``lem_4_9_b3_quotient,
-    ``lem_4_10_b3_gaps,
-    ``lem_4_11_bucket_b3_exit,
-    ``lem_4_12_bucket_b2,
-    ``thm_5_1_mod4_contraction,
-    ``lem_5_2_build_scale_tree,
-    ``prop_6_1_dyadic_collapse,
+    -- §1 (1)
+    ``prop_1_2_omega_properties,
+    -- §2 Warm-Up (3)
+    ``warmup_pettie_alpha_star,
+    ``warmup_height1_flat_bound,
+    ``warmup_reset_trace_r2,
+    -- §3 Reduction (7)
+    ``thm_3_2_mod1_reduction,
+    ``fact_3_3_bst_projection,
+    ``lem_3_4_cascade_equiv,
+    ``lem_3_5_nested_keys,
+    ``lem_3_6_spine_accounting,
+    ``lem_3_7_emptying_sim,
+    ``lem_3_8_folded_laws,
+    -- §4 Bounded-Gap Cascades (3)
+    ``thm_4_1_mod2_cascade,
+    ``prop_4_2_right_reach,
+    ``lem_4_3_preorder_global,
+    -- §5 Scale-Tree Contraction Pass (13)
+    ``thm_5_2_mod3_pass,
+    ``obs_5_3_scale_floor,
+    ``lem_5_4_tree_weights,
+    ``fact_5_5_ultrametric,
+    ``lem_5_6_bucket_leaf,
+    ``lem_5_7_bucket_up,
+    ``lem_5_8_bucket_eq_intra,
+    ``lem_5_9_eq_post,
+    ``lem_5_10_eq_escape,
+    ``lem_5_11_eq_quotient,
+    ``lem_5_12_eq_gaps,
+    ``lem_5_13_bucket_eq_exit,
+    ``lem_5_14_bucket_down,
+    -- §6 BuildScaleTree (3)
+    ``thm_6_1_mod4_contraction,
+    ``obs_6_2_build_valid,
+    ``lem_6_3_build_scale_tree,
+    -- §7 Dyadic Frontier (1)
+    ``obs_7_1_dyadic_collapse,
+    -- App. A (2)
     ``lem_A_1_ack_basic,
-    ``prop_A_2_lob_wainer
+    ``prop_A_2_lob_wainer,
+    -- App. C (1)
+    ``lem_C_1_cascade_potentials
   ]
-  unless targets.size == 30 do
-    throwError "Expected 30 target theorems, got {targets.size}"
+  unless targets.size == 36 do
+    throwError "Expected 36 target theorems, got {targets.size}"
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   for name in targets do
     let axioms ← collectAxioms name

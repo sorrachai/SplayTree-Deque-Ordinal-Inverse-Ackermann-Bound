@@ -69,14 +69,14 @@ noncomputable def alphaHierarchy : ℕ → ℕ → ℕ
 noncomputable def alphaOmega (n : ℕ) : ℕ :=
   sInf {r : ℕ | 1 ≤ r ∧ alphaHierarchy r n ≤ 2}
 
--- 3. Main Theorem (Theorem 1.4)
-theorem thm_1_4_main :
+-- 3. Main Theorem (Theorem 1.3)
+theorem thm_1_3_main :
     ∃ C : ℝ, 0 < C ∧ ∀ {α : Type} [LinearOrder α] (n m : ℕ)
         (init : BST α) (ops : Fin m → DequeOp α),
       init.tree.num_nodes = n → ValidDequeSeq init.tree ops →
       dequeSequenceCost init.tree ops ≤ C * ((n : ℝ) + (m : ℝ) +
-        (popCount ops : ℝ) * (alphaOmega (max (popCount ops) 1) : ℝ) +
-        (ejectCount ops : ℝ) * (alphaOmega (max (ejectCount ops) 1) : ℝ)) := by
+        (popCount ops : ℝ) * (alphaOmega (popCount ops) : ℝ) +
+        (ejectCount ops : ℝ) * (alphaOmega (ejectCount ops) : ℝ)) := by
   sorry
 
 end SplayDeque

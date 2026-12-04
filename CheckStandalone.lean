@@ -4,10 +4,10 @@ import SolutionMain
 /-!
 # `ChallengeStandalone.lean` states the same theorem as `ChallengeMain.lean`
 
-`ChallengeStandalone.lean` (printed as Appendix D of the paper) restates Theorem 1.4 in 82
-self-contained lines inside `namespace SplayDeque`. This file proves that its statement is
-equivalent to the statement of `thm_1_4_main` in `ChallengeMain.lean`, which `SolutionMain.lean`
-proves, and hence that it holds.
+`ChallengeStandalone.lean` (printed as Appendix D of `main_v3.tex`) restates Theorem 1.3
+in 82 self-contained lines inside `namespace SplayDeque`. This file proves that its
+statement is equivalent to the statement of `thm_1_3_main` in `ChallengeMain.lean`, which
+`SolutionMain.lean` proves, and confirms the standing convention `α_0(0) = α_r(0) = α_ω(0) = 1`.
 -/
 
 namespace SplayDeque
@@ -131,10 +131,26 @@ theorem alphaHierarchy_eq : alphaHierarchy = SplayTree.alphaHierarchy := by
 theorem alphaOmega_eq : alphaOmega = SplayTree.alphaOmega := by
   funext n; simp [alphaOmega, SplayTree.alphaOmega, alphaHierarchy_eq]
 
+/-- Verify the standing convention at `x = 0` directly on the standalone definitions. -/
+theorem alpha0_zero : alpha0 0 = 1 := by
+  refine le_antisymm (Nat.sInf_le ⟨le_rfl, Nat.zero_le _⟩) ?_
+  have hne : {k : ℕ | 1 ≤ k ∧ 0 ≤ ackermann k 1}.Nonempty := ⟨1, le_rfl, Nat.zero_le _⟩
+  exact (Nat.sInf_mem hne).1
+
+theorem alphaHierarchy_zero (r : ℕ) : alphaHierarchy r 0 = 1 := by
+  cases r with
+  | zero => exact alpha0_zero
+  | succ r => simp [alphaHierarchy, starIterate]
+
+theorem alphaOmega_zero : alphaOmega 0 = 1 := by
+  have hmem : 1 ∈ {r : ℕ | 1 ≤ r ∧ alphaHierarchy r 0 ≤ 2} := by
+    simp [alphaHierarchy_zero]
+  refine le_antisymm (Nat.sInf_le hmem) (Nat.sInf_mem ⟨1, hmem⟩).1
+
 /-- The statement of `ChallengeStandalone.lean` is equivalent to the statement of
-`thm_1_4_main` in `ChallengeMain.lean` / `SolutionMain.lean`. -/
-theorem thm_1_4_main_iff :
-    (type_of% SplayDeque.thm_1_4_main) ↔ (type_of% _root_.thm_1_4_main) := by
+`thm_1_3_main` in `ChallengeMain.lean` / `SolutionMain.lean`. -/
+theorem thm_1_3_main_iff :
+    (type_of% SplayDeque.thm_1_3_main) ↔ (type_of% _root_.thm_1_3_main) := by
   constructor
   · rintro ⟨C, hC, h⟩
     refine ⟨C, hC, fun {α} _ n m init ops' hn hval => ?_⟩
@@ -148,13 +164,13 @@ theorem thm_1_4_main_iff :
     exact h n m init (fun j => toRepo (ops j)) hn ((validDequeSeq_iff init.tree ops).1 hval)
 
 /-- Hence the statement of `ChallengeStandalone.lean` holds. -/
-theorem thm_1_4_main_standalone : type_of% SplayDeque.thm_1_4_main :=
-  thm_1_4_main_iff.2 _root_.thm_1_4_main
+theorem thm_1_3_main_standalone : type_of% SplayDeque.thm_1_3_main :=
+  thm_1_3_main_iff.2 _root_.thm_1_3_main
 
 end SplayDeque
 
 /--
-info: 'SplayDeque.thm_1_4_main_standalone' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'SplayDeque.thm_1_3_main_standalone' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms SplayDeque.thm_1_4_main_standalone
+#print axioms SplayDeque.thm_1_3_main_standalone

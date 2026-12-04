@@ -19,10 +19,10 @@ public import Solution.TopAssembly
 /-!
 # Ordinal-`ω` Inverse-Ackermann Deque Bound for Splay Trees — Main Solution
 
-Proves both main challenge theorems specified in `ChallengeMain.lean` (`thm_1_4_main`,
-matching Theorem 1.4 of `main_v2.tex`, and `deque_ordinal_omega_ackermann_bound`) by
+Proves both main challenge theorems specified in `ChallengeMain.lean` (`thm_1_3_main`,
+matching Theorem 1.3 of `main_v3.tex`, and `deque_ordinal_omega_ackermann_bound`) by
 wiring Layers `0 → 1 → 2 → 3 → 4 → 5` of `Solution.*`, without importing
-`ChallengeMain` or `ChallengeHelpers`.
+`ChallengeMain`, `ChallengeHelpers`, or `ChallengeStandalone`.
 -/
 
 section Wiring
@@ -76,27 +76,37 @@ private abbrev w_deque_bound :=
   Solution.TopAssembly.deque_ordinal_omega_ackermann_bound_of_thm_1_4
     w_thm_1_4 w_prop_1_3 w_lem_A_1
 
+private theorem mul_alphaOmega_max_one (d : ℕ) :
+    (d : ℝ) * (SplayTree.alphaOmega (max d 1) : ℝ) =
+      (d : ℝ) * (SplayTree.alphaOmega d : ℝ) := by
+  rcases d with _ | d
+  · simp
+  · simp
+
 end Wiring
 
 public section
 
 open SplayTree
 
-/-- **Theorem 1.4** (`thm:main`, Main Theorem — Deletion-Sensitive Bound):
+/-- **Theorem 1.3** (`thm:main`, Main Theorem — Deletion-Sensitive Bound):
 There exists an absolute constant `C > 0` such that for every linear order `α`, every
 `n`-node BST `init : BST α` (`n ≥ 0`), and every valid `m`-operation splay-tree deque
 sequence `ops` (`m ≥ 0`) with `d_L = popCount ops` and `d_R = ejectCount ops`,
-`Rot(T_0, S) ≤ C (n + m + d_L α_ω(max(d_L, 1)) + d_R α_ω(max(d_R, 1)))`. -/
-theorem thm_1_4_main :
+`Rot(T_0, σ) ≤ C (n + m + d_L α_ω(d_L) + d_R α_ω(d_R))`. -/
+theorem thm_1_3_main :
     ∃ C : ℝ, 0 < C ∧
       ∀ {α : Type} [LinearOrder α] (n m : ℕ) (init : BST α) (ops : Fin m → DequeOp α),
         init.tree.num_nodes = n →
         ValidDequeSeq init.tree ops →
         dequeSequenceCost init.tree ops ≤
           C * ((n : ℝ) + (m : ℝ) +
-            (popCount ops : ℝ) * (alphaOmega (max (popCount ops) 1) : ℝ) +
-            (ejectCount ops : ℝ) * (alphaOmega (max (ejectCount ops) 1) : ℝ)) :=
-  w_thm_1_4
+            (popCount ops : ℝ) * (alphaOmega (popCount ops) : ℝ) +
+            (ejectCount ops : ℝ) * (alphaOmega (ejectCount ops) : ℝ)) := by
+  obtain ⟨C, hC, h⟩ := w_thm_1_4
+  refine ⟨C, hC, fun {α} _ n m init ops hn hval => ?_⟩
+  have h0 := h n m init ops hn hval
+  rwa [mul_alphaOmega_max_one (popCount ops), mul_alphaOmega_max_one (ejectCount ops)] at h0
 
 /-- **Ordinal-`ω` Inverse-Ackermann Deque Bound for Splay Trees** (original benchmark form):
 There exists an absolute constant `C > 0` such that for any initial binary search tree `init`

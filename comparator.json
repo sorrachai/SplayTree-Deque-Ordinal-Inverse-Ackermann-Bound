@@ -2,7 +2,7 @@
   "challenge_module": "ChallengeMain",
   "solution_module": "SolutionMain",
   "theorem_names": [
-    "thm_1_4_main",
+    "thm_1_3_main",
     "deque_ordinal_omega_ackermann_bound"
   ],
   "permitted_axioms": [
