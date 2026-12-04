@@ -3,6 +3,7 @@
   "solution_module": "SolutionMain",
   "theorem_names": [
     "thm_1_3_main",
+    "thm_1_3_main_total",
     "deque_ordinal_omega_ackermann_bound"
   ],
   "permitted_axioms": [

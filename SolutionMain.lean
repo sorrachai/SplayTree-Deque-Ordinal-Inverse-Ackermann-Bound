@@ -2,86 +2,78 @@ module
 
 public import Challenge.MainDefinitions
 public import Solution.Ackermann
-public import Solution.BSTProjections
-public import Solution.FoldedLaws
-public import Solution.TamariPreorder
-public import Solution.Contraction
-public import Solution.ScaleWeights
-public import Solution.Cascades
-public import Solution.KeyAssignmentSpine
-public import Solution.EmptyingMod1
-public import Solution.BucketLeafB1
-public import Solution.BucketB3PostEscape
-public import Solution.BucketB3GapsExit
-public import Solution.BucketB2Pass
 public import Solution.TopAssembly
+public import Solution.V4Cascades
+public import Solution.V4Pass
+public import Solution.V4MainAndTree
 
 /-!
 # Ordinal-`ω` Inverse-Ackermann Deque Bound for Splay Trees — Main Solution
 
-Proves both main challenge theorems specified in `ChallengeMain.lean` (`thm_1_3_main`,
-matching Theorem 1.3 of `main_v3.tex`, and `deque_ordinal_omega_ackermann_bound`) by
-wiring Layers `0 → 1 → 2 → 3 → 4 → 5` of `Solution.*`, without importing
-`ChallengeMain`, `ChallengeHelpers`, or `ChallengeStandalone`.
+Proves all three main challenge theorems specified in `ChallengeMain.lean` (`thm_1_3_main`,
+`thm_1_3_main_total`, and `deque_ordinal_omega_ackermann_bound`), aligned to `main_v4.tex`,
+without importing `ChallengeMain`, `ChallengeHelpers`, or `ChallengeStandalone`.
+
+`thm_1_3_main` follows the **exact Section 6 closing proof** of `main_v4.tex`:
+- Sharp cascade constant `C_casc = 18` (`Solution.V4Cascades.thm_4_1_mod2_cascade_18`),
+- Pass constant `C_pass = 18 * 18 + 706 = 1030` (`Solution.V4Pass.thm_5_2_mod3_pass_of_casc`),
+- One pass over the exact-height-`r` scale tree (`r = α_ω(P)`, leaf sizes `< 2^{216^r}`),
+- Warm-up `prop:alpha-star` inside every remaining leaf block (`J ≤ 11337 · P · α_ω(P)`),
+- Reduction with `11 (n + m)` (`C_red = 11`), yielding exact witness
+  `C = max 11 (22 * 1030 + 14) = 22674` (and `2 * 22674 = 45348` for `thm_1_3_main_total`).
 -/
 
 section Wiring
 
--- Layer 0: Leaf Modules
-private abbrev w_lem_A_1 := Solution.Ackermann.lem_A_1_ack_basic
-private abbrev w_prop_1_3 := Solution.Ackermann.prop_1_3_omega_properties
-private abbrev w_lem_2_3 := @Solution.BSTProjections.lem_3_1_bst_projection
-private abbrev w_lem_2_4 := @Solution.BSTProjections.lem_3_2_cascade_equiv
-private abbrev w_prop_3_2 := Solution.TamariPreorder.prop_4_1_right_reach
-private abbrev w_lem_2_8 := Solution.FoldedLaws.lem_3_6_folded_laws
+private theorem w_pass_1030 : Solution.V4MainAndTree.IsPassBoundConst 1030 := by
+  have h := Solution.V4Pass.thm_5_2_mod3_pass_of_casc 18
+    Solution.V4Cascades.thm_4_1_mod2_cascade_18
+  rw [show (18 : ℝ) * 18 + 706 = 1030 by norm_num] at h
+  exact ⟨h.1, fun P hP proc => (h.2 P hP proc).1⟩
 
--- Layer 1: `Contraction`, `ScaleWeights`, `Cascades`, `KeyAssignmentSpine`
-private abbrev w_thm_5_1 := Solution.Contraction.thm_2_6_mod4_contraction_of_deps w_lem_A_1
-private abbrev w_lem_4_3 := Solution.ScaleWeights.lem_5_1_tree_weights
-private abbrev w_thm_3_1 := Solution.Cascades.thm_2_3_mod2_cascade
-private abbrev w_lem_2_5 := @Solution.KeyAssignmentSpine.lem_3_3_nested_keys
-private abbrev w_lem_2_6 {α : Type} [LinearOrder α] :=
-  Solution.KeyAssignmentSpine.lem_3_4_spine_accounting (@w_lem_2_3) (@w_lem_2_4) (α := α)
+private theorem w_bisection :
+    ∀ (P : ℕ), 1 ≤ P → ∀ proc : SplayTree.FoldedPopProcess P,
+      proc.J ≤ P * (Nat.clog 2 P - 1) := by
+  have h := Solution.V4Pass.thm_5_2_mod3_pass_of_casc 18
+    Solution.V4Cascades.thm_4_1_mod2_cascade_18
+  exact fun P hP proc => (h.2 P hP proc).2
 
--- Layer 2: `EmptyingMod1`, `BucketLeafB1`, `BucketB3PostEscape`
-private abbrev w_thm_2_2 :=
-  Solution.EmptyingMod1.thm_2_2_mod1_reduction (@w_lem_2_4) (@w_lem_2_5) (@w_lem_2_6)
-private abbrev w_lem_4_4 {M : ℕ} :=
-  Solution.BucketLeafB1.lem_5_2_bucket_leaf (@w_lem_2_8) (M := M)
-private abbrev w_lem_4_5 :=
-  Solution.BucketLeafB1.lem_5_3_bucket_b1 (@w_lem_2_8) (@w_lem_4_3)
-private abbrev w_lem_4_6 :=
-  Solution.BucketLeafB1.lem_5_4_bucket_b3_intra (@w_lem_2_8) (@w_lem_4_3)
-private abbrev w_lem_4_7 := Solution.BucketB3PostEscape.lem_5_5_b3_post
-private abbrev w_lem_4_8 :=
-  Solution.BucketB3PostEscape.lem_5_6_b3_escape (@w_lem_2_8) (@w_lem_4_3)
-private abbrev w_lem_4_9 :=
-  Solution.BucketB3PostEscape.lem_5_7_b3_quotient (@w_lem_2_3)
-
--- Layer 3: `BucketB3GapsExit`
-private abbrev w_lem_4_11 :=
-  Solution.BucketB3GapsExit.lem_5_9_bucket_b3_exit
-    (@w_lem_A_1) (@w_lem_2_3) (@w_lem_2_8) (@w_prop_3_2) (@w_lem_4_3) (@w_lem_4_4)
-    (@w_lem_4_5) (@w_lem_4_6) (@w_lem_4_7) (@w_lem_4_8) (@w_lem_4_9)
-
--- Layer 4: `BucketB2Pass`
-private abbrev w_thm_4_2 :=
-  Solution.BucketB2Pass.thm_2_5_mod3_pass
-    (@w_lem_2_8) (@w_thm_3_1) (@w_lem_4_3) (@w_lem_4_4) (@w_lem_4_5) (@w_lem_4_11)
-
--- Layer 5: `TopAssembly`
-private abbrev w_thm_1_4 :=
-  Solution.TopAssembly.thm_1_4_main w_thm_2_2 w_thm_4_2 w_thm_5_1 w_lem_A_1
-private abbrev w_deque_bound :=
-  Solution.TopAssembly.deque_ordinal_omega_ackermann_bound_of_thm_1_4
-    w_thm_1_4 w_prop_1_3 w_lem_A_1
+private theorem w_thm_1_3_22674 :
+    ∀ {α : Type} [LinearOrder α] (n m : ℕ) (init : BST α)
+      (ops : Fin m → SplayTree.DequeOp α),
+      init.tree.num_nodes = n →
+      SplayTree.ValidDequeSeq init.tree ops →
+      SplayTree.dequeSequenceCost init.tree ops ≤
+        (22674 : ℝ) * ((n : ℝ) + (m : ℝ) +
+          (SplayTree.popCount ops : ℝ) * (SplayTree.alphaOmega (SplayTree.popCount ops) : ℝ) +
+          (SplayTree.ejectCount ops : ℝ) * (SplayTree.alphaOmega (SplayTree.ejectCount ops) : ℝ)) := by
+  intro α _ n m init ops hn hval
+  have h := Solution.V4MainAndTree.thm_1_3_main_section6_of_pass w_pass_1030 w_bisection
+    n m init ops hn hval
+  have hconst : max (11 : ℝ) (22 * 1030 + 14) = 22674 := by norm_num
+  rwa [hconst] at h
 
 private theorem mul_alphaOmega_max_one (d : ℕ) :
     (d : ℝ) * (SplayTree.alphaOmega (max d 1) : ℝ) =
       (d : ℝ) * (SplayTree.alphaOmega d : ℝ) := by
-  rcases d with _ | d
-  · simp
-  · simp
+  rcases d with _ | d <;> simp
+
+private theorem w_thm_1_4_from_v4 :
+    ∃ C : ℝ, 0 < C ∧
+      ∀ {α : Type} [LinearOrder α] (n m : ℕ) (init : BST α)
+        (ops : Fin m → SplayTree.DequeOp α),
+        init.tree.num_nodes = n →
+        SplayTree.ValidDequeSeq init.tree ops →
+        SplayTree.dequeSequenceCost init.tree ops ≤
+          C * ((n : ℝ) + (m : ℝ) +
+            (SplayTree.popCount ops : ℝ) *
+              (SplayTree.alphaOmega (max (SplayTree.popCount ops) 1) : ℝ) +
+            (SplayTree.ejectCount ops : ℝ) *
+              (SplayTree.alphaOmega (max (SplayTree.ejectCount ops) 1) : ℝ)) := by
+  refine ⟨22674, by norm_num, fun {α} _ n m init ops hn hval => ?_⟩
+  rw [mul_alphaOmega_max_one (SplayTree.popCount ops),
+      mul_alphaOmega_max_one (SplayTree.ejectCount ops)]
+  exact w_thm_1_3_22674 n m init ops hn hval
 
 end Wiring
 
@@ -90,10 +82,8 @@ public section
 open SplayTree
 
 /-- **Theorem 1.3** (`thm:main`, Main Theorem — Deletion-Sensitive Bound):
-There exists an absolute constant `C > 0` such that for every linear order `α`, every
-`n`-node BST `init : BST α` (`n ≥ 0`), and every valid `m`-operation splay-tree deque
-sequence `ops` (`m ≥ 0`) with `d_L = popCount ops` and `d_R = ejectCount ops`,
-`Rot(T_0, σ) ≤ C (n + m + d_L α_ω(d_L) + d_R α_ω(d_R))`. -/
+Witnessed with `C = 22674` via the Section 6 proof (`prop:alpha-star` inside leaf blocks of
+size `< 2^{216^r}`) using `C_casc = 18` and `C_pass = 1030`. -/
 theorem thm_1_3_main :
     ∃ C : ℝ, 0 < C ∧
       ∀ {α : Type} [LinearOrder α] (n m : ℕ) (init : BST α) (ops : Fin m → DequeOp α),
@@ -102,17 +92,22 @@ theorem thm_1_3_main :
         dequeSequenceCost init.tree ops ≤
           C * ((n : ℝ) + (m : ℝ) +
             (popCount ops : ℝ) * (alphaOmega (popCount ops) : ℝ) +
-            (ejectCount ops : ℝ) * (alphaOmega (ejectCount ops) : ℝ)) := by
-  obtain ⟨C, hC, h⟩ := w_thm_1_4
-  refine ⟨C, hC, fun {α} _ n m init ops hn hval => ?_⟩
-  have h0 := h n m init ops hn hval
-  rwa [mul_alphaOmega_max_one (popCount ops), mul_alphaOmega_max_one (ejectCount ops)] at h0
+            (ejectCount ops : ℝ) * (alphaOmega (ejectCount ops) : ℝ)) :=
+  ⟨22674, by norm_num, w_thm_1_3_22674⟩
 
-/-- **Ordinal-`ω` Inverse-Ackermann Deque Bound for Splay Trees** (original benchmark form):
-There exists an absolute constant `C > 0` such that for any initial binary search tree `init`
-with `n` nodes and any valid sequence `ops` of `m` deque operations (`pop`, `push`, `eject`,
-`inject`), the total rotation cost `dequeSequenceCost init.tree ops` is at most
-`C * (m + n) * ordinalOmegaInvAckermann (m + n)`. -/
+/-- **Theorem 1.3** (`thm:main`, Main Theorem — Total-Cost Bound):
+Witnessed with `C = 45348 = 2 * 22674` directly from `thm_1_3_main`. -/
+theorem thm_1_3_main_total :
+    ∃ C : ℝ, 0 < C ∧
+      ∀ {α : Type} [LinearOrder α] (n m : ℕ) (init : BST α) (ops : Fin m → DequeOp α),
+        init.tree.num_nodes = n →
+        ValidDequeSeq init.tree ops →
+        dequeSequenceCost init.tree ops ≤
+          C * ((m : ℝ) + (n : ℝ)) * (alphaOmega (m + n) : ℝ) :=
+  ⟨2 * 22674, by norm_num,
+    Solution.V4MainAndTree.thm_1_3_main_total_of_main (by norm_num) w_thm_1_3_22674⟩
+
+/-- **Ordinal-`ω` Inverse-Ackermann Deque Bound for Splay Trees** (original benchmark form). -/
 theorem deque_ordinal_omega_ackermann_bound :
     ∃ C : ℝ, 0 < C ∧
       ∀ (n m : ℕ) (init : BST ℤ) (ops : Fin m → DequeOp ℤ),
@@ -120,6 +115,9 @@ theorem deque_ordinal_omega_ackermann_bound :
         ValidDequeSeq init.tree ops →
         dequeSequenceCost init.tree ops ≤
           C * ((m : ℝ) + (n : ℝ)) * (ordinalOmegaInvAckermann (m + n) : ℝ) :=
-  w_deque_bound
+  Solution.TopAssembly.deque_ordinal_omega_ackermann_bound_of_thm_1_4
+    w_thm_1_4_from_v4
+    Solution.Ackermann.prop_1_3_omega_properties
+    Solution.Ackermann.lem_A_1_ack_basic
 
 end
