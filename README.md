@@ -4,7 +4,7 @@
 
 Complete Lean 4 (`v4.35.0`) formal verification of the $O((m + n) \alpha_\omega(m + n))$ rotation upper bound for Tarjan's Deque Conjecture on splay trees, aligned to `main_v4.tex` and built on [AlgoLib (`v4.35.0`)](https://github.com/cslib-community/AlgoLib).
 
-- **Paper snapshot (previous `v2` copy bundled on `main`):** [`paper/paper.pdf`](paper/paper.pdf) (kept untouched on this branch; see branch `v4-align` for `main_v4.tex` alignment)
+- **Paper (`main_v4.tex`):** [`paper/paper.pdf`](paper/paper.pdf) (source: [`paper/main.tex`](paper/main.tex))
 - **Minimal Main Specification:** [`ChallengeMain.lean`](ChallengeMain.lean) (definitions: [`Challenge/MainDefinitions.lean`](Challenge/MainDefinitions.lean); proof: [`SolutionMain.lean`](SolutionMain.lean))
 - **Full 42-Helper Blueprint (`main_v4.tex`):** [`ChallengeHelpers.lean`](ChallengeHelpers.lean) (definitions: [`Challenge/V4Definitions.lean`](Challenge/V4Definitions.lean) extending [`Challenge/HelperDefinitions.lean`](Challenge/HelperDefinitions.lean); proof: [`SolutionHelpers.lean`](SolutionHelpers.lean))
 - **Self-Contained 82-Line Statement (`main_v4.tex`, Appendix F):** [`ChallengeStandalone.lean`](ChallengeStandalone.lean) (equivalence with `ChallengeMain.lean`: [`CheckStandalone.lean`](CheckStandalone.lean))
